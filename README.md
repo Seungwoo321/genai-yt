@@ -205,6 +205,24 @@ genai-yt transcript "https://www.youtube.com/watch?v=VIDEO_ID"
 - Claude Code CLI or Cursor CLI installed and authenticated (for AI commands)
 - yt-dlp + whisper-cpp + ffmpeg (optional, for videos without subtitles)
 
+## Development
+
+Use Node.js 26 LTS (exact version in `.node-version`) and pnpm 12
+(exact version in `package.json` under `packageManager`).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm build
+pnpm test:run
+pnpm dev --help
+```
+
+CI installs the packed CLI and library and checks them on both the development
+runtime and Node.js 18.0.0. Publishing uses the npm bundled with Node.js for
+trusted publishing. Pushes to `develop` publish a beta and pushes to `main`
+publish a stable release.
+
 ## License
 
 MIT
