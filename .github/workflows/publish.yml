@@ -16,23 +16,23 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
-          registry-url: 'https://registry.npmjs.org'
+          node-version-file: .node-version
 
-      - name: Update npm for trusted publishing
-        run: npm install -g npm@latest
+      - name: Verify bundled npm supports trusted publishing
+        run: |
+          test "$(node -p 'process.versions.node')" = "$(cat .node-version)"
+          npm_version=$(npm --version)
+          echo "Bundled npm $npm_version"
+          printf '%s\n' 11.5.1 "$npm_version" | sort -V -C
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.11.0
+      - uses: pnpm/action-setup@v6
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -49,13 +49,13 @@ jobs:
         if: github.ref == 'refs/heads/develop' && !contains(github.event.head_commit.message, '[skip ci]')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx release-it --preRelease=beta --ci
+        run: pnpm exec release-it --preRelease=beta --ci
 
       - name: Publish Release (main branch)
         if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx release-it --ci
+        run: pnpm exec release-it --ci
 
       - name: Sync main to develop
         if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '[skip ci]')

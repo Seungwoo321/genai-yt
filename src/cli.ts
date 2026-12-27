@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { version } from '../package.json';
 import { Command } from 'commander';
 import { transcriptCommand } from './commands/transcript.js';
 import { analyzeCommand } from './commands/analyze.js';
@@ -10,7 +11,7 @@ const program = new Command();
 program
   .name('genai-yt')
   .description('AI-powered YouTube transcript extractor and analyzer')
-  .version('0.1.0');
+  .version(version);
 
 // transcript: raw transcript extraction (no AI needed)
 program
